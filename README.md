@@ -27,22 +27,29 @@ See **Final.docx** for the exact links. High-level categories:
 - NYC permitted events (historical)
 - Historical weather
 
-## DAX highlights (examples)
+## DAX highlights
 > A few measures I used:
 ```DAX
-Trip Duration (min) = DIVIDE( SUM('fact_trips'[trip_seconds]), 60 )
+AvgTripDuration = AVERAGE(taxiTrips[trip_duration])
 
-Avg Trip Duration =
-AVERAGEX(
-    VALUES('dim_date'[Date]),
-    [Trip Duration (min)]
-)
-
-Trips (Filtered) =
+AvgDurationHighTraffic = 
 CALCULATE(
-    COUNTROWS('fact_trips'),
-    'fact_trips'[trip_seconds] > 0
+    AVERAGE(taxiTrips[trip_duration]),
+    traffic[congestion_level] = "High"
 )
+
+PctColdTrips = 
+DIVIDE(
+    CALCULATE(COUNTROWS(taxiTrips), weather[temp] < 40),
+    COUNTROWS(taxiTrips)
+)
+
+TripsPerHour = 
+CALCULATE(COUNTROWS(taxiTrips), ALLEXCEPT(taxiTrips, taxiTrips[datetime_hour]))
+```
+## Download
+- **Power BI report (.pbix):** [NYC_Taxi_Trip_Duration.pbix](https://github.com/Jorge0576/nyc-taxi-trip-duration-analysis/commits/v1.0.0)
+- **Sources & notes:** See [Final.docx](./Final.docx)
 
 ## License
 MIT
